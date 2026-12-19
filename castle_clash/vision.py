@@ -1,4 +1,4 @@
-"""Screenshot capture and loading-state detection."""
+"""Screenshot capture and game-state detection."""
 
 import time
 
@@ -107,3 +107,60 @@ def wait_until_game_loaded(device: AndroidDevice) -> None:
                 return
 
         time.sleep(config.CHECK_INTERVAL)
+
+
+def wait_for_exit_dialog_and_close(device: AndroidDevice) -> None:
+    """Press BACK every two seconds until the exit dialog appears, then close it."""
+    exit_image, exit_template = _load_template(
+        config.EXIT_IMAGE,
+        config.EXIT_TEMPLATE_CROP,
+    )
+
+    expected_width, expected_height = config.EXPECTED_SCREEN_SIZE
+    expected_shape = (expected_height, expected_width)
+
+    if exit_image.shape != expected_shape:
+        raise ValueError(
+            "Exit reference image must be "
+            f"{expected_width}x{expected_height}"
+        )
+
+    print("[GAME] Waiting for the exit confirmation dialog...")
+
+    started_at = time.monotonic()
+    next_back_at = started_at
+
+    while True:
+        if time.monotonic() - started_at > config.EXIT_DIALOG_TIMEOUT:
+            raise TimeoutError(
+                "Exit confirmation dialog did not appear before the timeout"
+            )
+
+        wait_time = next_back_at - time.monotonic()
+        if wait_time > 0:
+            time.sleep(wait_time)
+
+        pressed_at = time.monotonic()
+        device.press_back()
+        next_back_at = pressed_at + config.EXIT_BACK_INTERVAL
+
+        time.sleep(config.EXIT_SCREEN_SETTLE_DELAY)
+        screen = _capture_screen(device)
+
+        if screen.shape != expected_shape:
+            raise RuntimeError(
+                f"Unexpected screenshot size: {screen.shape[1]}x{screen.shape[0]}; "
+                f"expected {expected_width}x{expected_height}"
+            )
+
+        score = _match_score(
+            screen,
+            exit_template,
+            config.EXIT_SEARCH_REGION,
+        )
+
+        if score >= config.EXIT_MATCH_THRESHOLD:
+            print(f"[GAME] Exit confirmation dialog detected (score={score:.3f})")
+            device.press_back()
+            print("[GAME] Exit confirmation dialog closed")
+            return

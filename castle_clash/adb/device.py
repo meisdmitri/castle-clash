@@ -66,6 +66,23 @@ class AndroidDevice:
 
         return result.output.strip()
 
+    def press_back(self) -> None:
+        """Send the Android BACK key event."""
+        try:
+            result = self._device.shell2(
+                "input keyevent KEYCODE_BACK",
+                timeout=config.ADB_COMMAND_TIMEOUT,
+            )
+        except Exception as exc:
+            raise AdbCommandError(
+                f"Could not press BACK on {self.serial}: {exc}"
+            ) from exc
+
+        if result.returncode != 0:
+            raise AdbCommandError(
+                result.output.strip() or f"BACK key event failed on {self.serial}"
+            )
+
     def tap(self, x: int, y: int) -> None:
         """Tap a screen coordinate."""
         try:
@@ -83,7 +100,7 @@ class AndroidDevice:
         y2: int,
         duration: float = 0.5,
     ) -> None:
-        """Swipe between screen coordinates; duration is in seconds."""
+        """Swipe between two screen coordinates; duration is in seconds."""
         try:
             self._device.swipe(x1, y1, x2, y2, duration)
         except Exception as exc:

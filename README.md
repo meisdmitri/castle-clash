@@ -58,7 +58,8 @@ The script:
 3. Forwards the local SOCKS5 port into Android with adb reverse.
 4. Launches Castle Clash.
 5. Captures screenshots through adbutils and waits for the loading screen to appear, then waits until neither the loading logo nor the connection-error message is detected.
-6. Prints "Игра загружена" after three consecutive ready checks.
+6. Presses Android BACK every two seconds until the exit confirmation dialog is detected using the header and close-icon area of castle_clash/assets/exit.png.
+7. Presses BACK once more to close the detected dialog. The dialog search stops with a timeout after 10 minutes if it never appears.
 
 ## Project structure
 
@@ -82,7 +83,7 @@ castle-clash/
 
 - adb/ exposes the project's stable Android API. adbutils is an implementation detail.
 - emulator.py manages MuMu instances.
-- vision.py handles screenshots and game-screen detection.
+- vision.py handles screenshots, loading-state detection, and the exit confirmation dialog.
 - app.py orchestrates the startup sequence.
 - config.py contains settings.
 
