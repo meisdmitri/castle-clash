@@ -30,7 +30,7 @@ class AndroidDevice:
         try:
             return self._device.screenshot(error_ok=False)
         except Exception as exc:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 f"Could not capture screen on {self.serial}: {exc}"
             ) from exc
 
@@ -43,7 +43,7 @@ class AndroidDevice:
         try:
             self._device.reverse(address, address)
         except Exception as exc:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 f"Could not reverse {address} on {self.serial}: {exc}"
             ) from exc
 
@@ -55,12 +55,12 @@ class AndroidDevice:
                 timeout=config.ADB_COMMAND_TIMEOUT,
             )
         except Exception as exc:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 f"Could not launch {component} on {self.serial}: {exc}"
             ) from exc
 
         if result.returncode != 0:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 result.output.strip() or f"Android failed to launch {component}"
             )
 
@@ -71,7 +71,7 @@ class AndroidDevice:
         try:
             self._device.click(int(x), int(y))
         except Exception as exc:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 f"Tap failed on {self.serial}: {exc}"
             ) from exc
 
@@ -87,6 +87,6 @@ class AndroidDevice:
         try:
             self._device.swipe(x1, y1, x2, y2, duration)
         except Exception as exc:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 f"Swipe failed on {self.serial}: {exc}"
             ) from exc
