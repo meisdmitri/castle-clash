@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .. import config
-from . import exceptions
+from .exceptions import AdbCommandError
 
 
 class AndroidDevice:
@@ -21,7 +21,7 @@ class AndroidDevice:
                 timeout=timeout or config.ADB_COMMAND_TIMEOUT,
             )
         except Exception as exc:
-            raise exceptions.AdbCommandError(
+            raise AdbCommandError(
                 f"Shell command failed on {self.serial}: {exc}"
             ) from exc
 
