@@ -1,12 +1,12 @@
 """Screenshot capture and loading-state detection."""
 
-import subprocess
 import time
 
 import cv2
 import numpy as np
 
 from . import config
+from .adb import AndroidDevice
 
 
 def _load_template(image_path, crop):
@@ -36,22 +36,13 @@ def _match_score(screen, template, region) -> float:
     return float(cv2.minMaxLoc(result)[1])
 
 
-def _capture_screen(device: str):
+def _capture_screen(device: AndroidDevice):
     """Capture the current Android screen as a grayscale OpenCV image."""
-    raw = subprocess.check_output(
-        [
-            config.ADB,
-            "-s",
-            device,
-            "exec-out",
-            "screencap",
-            "-p",
-        ]
-    )
-    return cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_GRAYSCALE)
+    png_data = device.screencap()
+    return cv2.imdecode(np.frombuffer(png_data, np.uint8), cv2.IMREAD_GRAYSCALE)
 
 
-def wait_until_game_loaded(device: str) -> None:
+def wait_until_game_loaded(device: AndroidDevice) -> None:
     """Wait for the loading logo to disappear without a connection-error popup."""
     loading_image, loading_template = _load_template(
         config.LOADING_IMAGE,

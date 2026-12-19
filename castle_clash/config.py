@@ -7,18 +7,29 @@ PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PACKAGE_DIR.parent
 ASSETS_DIR = PACKAGE_DIR / "assets"
 
-# MuMuPlayer and ADB
+# MuMuPlayer command-line tool
 MUMUTOOL = os.getenv(
     "MUMUTOOL_PATH",
     "/tmp/com.netease.mumu.nemux-global/mumutool",
 )
-ADB = os.getenv("ADB_PATH", "adb")
 INSTANCE = os.getenv("MUMU_INSTANCE", "1")
 HOST_IP = os.getenv("MUMU_HOST_IP", "192.168.1.101")
-SOCKS5_PORT = int(os.getenv("SOCKS5_PORT", "1080"))
+
+# Local ADB Server
+ADB_SERVER_HOST = os.getenv("ADB_SERVER_HOST", "127.0.0.1")
+ADB_SERVER_PORT = int(os.getenv("ADB_SERVER_PORT", "5037"))
+ADB_EXECUTABLE = os.getenv("ADB_PATH")  # Used only if adbutils must start the server.
+ADB_SOCKET_TIMEOUT = 10.0
+ADB_CONNECT_TIMEOUT = 5.0
+ADB_DEVICE_TIMEOUT = 5.0
+ADB_COMMAND_TIMEOUT = 15.0
+ADB_SCREENSHOT_TIMEOUT = 20.0
 
 ADB_RETRIES = 10
 ADB_RETRY_DELAY = 5.0
+
+# SOCKS5 reverse mapping
+SOCKS5_PORT = int(os.getenv("SOCKS5_PORT", "1080"))
 
 # Castle Clash Android component
 GAME_COMPONENT = "com.igg.castleclash/.CastleClash"
