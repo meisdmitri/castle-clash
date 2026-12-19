@@ -59,7 +59,8 @@ The script:
 4. Launches Castle Clash.
 5. Captures screenshots through adbutils and waits for the loading screen to appear, then waits until neither the loading logo nor the connection-error message is detected.
 6. Presses Android BACK every two seconds until the exit confirmation dialog is detected using the header and close-icon area of castle_clash/assets/exit.png.
-7. Presses BACK once more to close the detected dialog. The dialog search stops with a timeout after 10 minutes if it never appears.
+7. Presses BACK once more to close the detected dialog.
+8. Taps (900, 485), (50, 430), (280, 300), (560, 500), and (800, 480) in sequence. After five seconds it taps (730, 300), waits two seconds and taps (590, 350), then waits another two seconds and taps (590, 350) four times with 0.25-second gaps.
 
 ## Project structure
 
@@ -70,6 +71,7 @@ castle-clash/
 │   │   ├── client.py
 │   │   ├── device.py
 │   │   └── exceptions.py
+│   ├── actions.py
 │   ├── assets/
 │   ├── app.py
 │   ├── config.py
@@ -84,7 +86,8 @@ castle-clash/
 - adb/ exposes the project's stable Android API. adbutils is an implementation detail.
 - emulator.py manages MuMu instances.
 - vision.py handles screenshots, loading-state detection, and the exit confirmation dialog.
-- app.py orchestrates the startup sequence.
+- actions.py contains coordinate-based game interactions.
+- app.py orchestrates the startup and interaction sequence.
 - config.py contains settings.
 
 New game automation should use AndroidDevice rather than calling adbutils directly. This keeps the rest of the project independent of the selected ADB library.
