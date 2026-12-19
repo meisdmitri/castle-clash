@@ -25,25 +25,14 @@ class AndroidDevice:
                 f"Shell command failed on {self.serial}: {exc}"
             ) from exc
 
-    def screencap(self) -> bytes:
-        """Capture the Android screen and return PNG bytes."""
+    def screenshot(self):
+        """Capture the Android screen as a PIL image."""
         try:
-            data = self._device.shell(
-                "screencap -p",
-                encoding=None,
-                timeout=config.ADB_SCREENSHOT_TIMEOUT,
-            )
+            return self._device.screenshot(error_ok=False)
         except Exception as exc:
             raise exceptions.AdbCommandError(
                 f"Could not capture screen on {self.serial}: {exc}"
             ) from exc
-
-        if not isinstance(data, bytes) or not data.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise exceptions.AdbCommandError(
-                f"Device {self.serial} returned invalid PNG screenshot data"
-            )
-
-        return data
 
     def reverse_port(self, port: int) -> None:
         """Forward a device-local TCP port back to the same host TCP port."""

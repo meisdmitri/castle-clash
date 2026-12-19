@@ -36,10 +36,10 @@ def _match_score(screen, template, region) -> float:
     return float(cv2.minMaxLoc(result)[1])
 
 
-def _capture_screen(device: AndroidDevice):
-    """Capture the current Android screen as a grayscale OpenCV image."""
-    png_data = device.screencap()
-    return cv2.imdecode(np.frombuffer(png_data, np.uint8), cv2.IMREAD_GRAYSCALE)
+def _capture_screen(device: AndroidDevice) -> np.ndarray:
+    """Capture the current Android screen as an OpenCV grayscale image."""
+    image = device.screenshot()
+    return np.asarray(image.convert("L"), dtype=np.uint8)
 
 
 def wait_until_game_loaded(device: AndroidDevice) -> None:
@@ -73,10 +73,6 @@ def wait_until_game_loaded(device: AndroidDevice) -> None:
             raise TimeoutError("Game did not finish loading before the timeout")
 
         screen = _capture_screen(device)
-
-        if screen is None:
-            time.sleep(config.CHECK_INTERVAL)
-            continue
 
         if screen.shape != expected_shape:
             raise RuntimeError(

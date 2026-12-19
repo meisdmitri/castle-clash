@@ -57,7 +57,7 @@ The script:
 2. Connects to its ADB endpoint through the local ADB Server.
 3. Forwards the local SOCKS5 port into Android with adb reverse.
 4. Launches Castle Clash.
-5. Waits for the loading screen to appear, then waits until neither the loading logo nor the connection-error message is detected.
+5. Captures screenshots through adbutils and waits for the loading screen to appear, then waits until neither the loading logo nor the connection-error message is detected.
 6. Prints "Игра загружена" after three consecutive ready checks.
 
 ## Project structure
